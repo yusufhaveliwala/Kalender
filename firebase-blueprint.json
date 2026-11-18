@@ -1,0 +1,615 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User account profile for authenticated members",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Unique user identifier matching Firebase Auth UID",
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User visible full or preferred display name",
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "description": "User primary email address verified by Google Auth",
+          "maxLength": 254
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Avatar image URL provided by Google Auth or user profile",
+          "maxLength": 1000
+        },
+        "username": {
+          "type": "string",
+          "description": "Unique alphanumeric username handle",
+          "minLength": 3,
+          "maxLength": 30,
+          "pattern": "^[a-zA-Z0-9_]+$"
+        },
+        "bio": {
+          "type": "string",
+          "description": "Short user bio or status summary",
+          "maxLength": 300
+        },
+        "themePreference": {
+          "type": "string",
+          "description": "User interface color mode preference",
+          "enum": ["light", "dark", "system"]
+        },
+        "timetableMode": {
+          "type": "string",
+          "description": "User preferred timetable view mode",
+          "enum": ["manual", "picture"]
+        },
+        "lastLoginAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the user's most recent login"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the user profile was initialized"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest profile update"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "username",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Username": {
+      "title": "Username",
+      "description": "Reserved normalized username lookup document to guarantee case-insensitive uniqueness and safe user search",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "User UID who currently owns this reserved handle",
+          "maxLength": 128
+        },
+        "username": {
+          "type": "string",
+          "description": "Normalized lowercase username",
+          "maxLength": 30
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User visible display name for search preview",
+          "maxLength": 100
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Avatar photo URL for search preview",
+          "maxLength": 1000
+        },
+        "emailLower": {
+          "type": "string",
+          "description": "Normalized lowercase email for lookup by email",
+          "maxLength": 254
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when this username was reserved"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when search preview was updated"
+        }
+      },
+      "required": [
+        "uid",
+        "createdAt"
+      ]
+    },
+    "Friendship": {
+      "title": "Friendship",
+      "description": "Bidirectional relationship record between two authenticated members with predictable document ID {minUid}_{maxUid}",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Deterministic ID formed by sorted UIDs: {minUid}_{maxUid}",
+          "maxLength": 300
+        },
+        "participants": {
+          "type": "array",
+          "description": "Sorted pair of user UIDs involved in the friendship"
+        },
+        "requesterId": {
+          "type": "string",
+          "description": "UID of the user who initiated the friend request",
+          "maxLength": 128
+        },
+        "addresseeId": {
+          "type": "string",
+          "description": "UID of the recipient user",
+          "maxLength": 128
+        },
+        "status": {
+          "type": "string",
+          "description": "Current status of the relationship",
+          "enum": ["pending", "accepted", "declined"]
+        },
+        "requesterSnapshot": {
+          "type": "object",
+          "description": "Public snapshot summary of the requester"
+        },
+        "addresseeSnapshot": {
+          "type": "object",
+          "description": "Public snapshot summary of the recipient"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when request was initiated"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest state transition"
+        }
+      },
+      "required": [
+        "id",
+        "participants",
+        "requesterId",
+        "addresseeId",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Block": {
+      "title": "Block",
+      "description": "Unilateral block record where blockerId blocks blockedId with predictable document ID {blockerId}_{blockedId}",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Deterministic ID {blockerId}_{blockedId}",
+          "maxLength": 300
+        },
+        "blockerId": {
+          "type": "string",
+          "description": "UID of user creating the block",
+          "maxLength": 128
+        },
+        "blockedId": {
+          "type": "string",
+          "description": "UID of user being blocked",
+          "maxLength": 128
+        },
+        "blockedUserSnapshot": {
+          "type": "object",
+          "description": "Public snapshot summary of the blocked user"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when block was enacted"
+        }
+      },
+      "required": [
+        "id",
+        "blockerId",
+        "blockedId",
+        "createdAt"
+      ]
+    },
+    "Timetable": {
+      "title": "Timetable",
+      "description": "Weekly schedule document for a user containing time slots, day of week, activity, location, and visibility",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique timetable ID matching owner UID",
+          "maxLength": 128
+        },
+        "userId": {
+          "type": "string",
+          "description": "UID of the timetable owner",
+          "maxLength": 128
+        },
+        "visibility": {
+          "type": "string",
+          "description": "Visibility setting: private (owner only) or friends (accepted friends)",
+          "enum": ["private", "friends"]
+        },
+        "title": {
+          "type": "string",
+          "description": "Optional title for this timetable schedule",
+          "maxLength": 100
+        },
+        "entries": {
+          "type": "array",
+          "description": "List of weekly timetable entry slots"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when timetable was created"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest timetable update"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "visibility",
+        "entries",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Trip": {
+      "title": "Trip",
+      "description": "Collaborative trip plan shared with friends including itinerary, packing list, dates, and timetable sync",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique trip ID",
+          "maxLength": 128
+        },
+        "creatorId": {
+          "type": "string",
+          "description": "UID of the trip creator",
+          "maxLength": 128
+        },
+        "creatorSnapshot": {
+          "type": "object",
+          "description": "Snapshot of creator's public profile"
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the trip",
+          "maxLength": 100
+        },
+        "destination": {
+          "type": "string",
+          "description": "Trip destination location",
+          "maxLength": 100
+        },
+        "startDate": {
+          "type": "string",
+          "description": "Trip start date (YYYY-MM-DD)"
+        },
+        "endDate": {
+          "type": "string",
+          "description": "Trip end date (YYYY-MM-DD)"
+        },
+        "status": {
+          "type": "string",
+          "description": "Trip status: planning, confirmed, completed, or cancelled",
+          "enum": ["planning", "confirmed", "completed", "cancelled"]
+        },
+        "participantIds": {
+          "type": "array",
+          "description": "Array of member user UIDs participating in the trip"
+        },
+        "invitedFriendIds": {
+          "type": "array",
+          "description": "Array of friend UIDs invited to the trip"
+        },
+        "participants": {
+          "type": "object",
+          "description": "Map of participant details by UID"
+        },
+        "itinerary": {
+          "type": "array",
+          "description": "Array of scheduled itinerary items"
+        },
+        "packingList": {
+          "type": "array",
+          "description": "Array of collaborative packing items"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Collaborative trip notes and logistics details",
+          "maxLength": 1000
+        },
+        "connectedHolidays": {
+          "type": "array",
+          "description": "List of calendar holidays connected to the trip dates"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when trip was created"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest trip update"
+        }
+      },
+      "required": [
+        "id",
+        "creatorId",
+        "creatorSnapshot",
+        "title",
+        "destination",
+        "startDate",
+        "endDate",
+        "status",
+        "participantIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Direct and group chat channels between confirmed friends and trip groups",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique conversation channel ID",
+          "maxLength": 128
+        },
+        "type": {
+          "type": "string",
+          "description": "Conversation type: direct, group, or trip",
+          "enum": ["direct", "group", "trip"]
+        },
+        "participants": {
+          "type": "array",
+          "description": "List of user UIDs involved in the chat"
+        },
+        "participantSnapshots": {
+          "type": "object",
+          "description": "Public user summaries indexed by UID for quick UI rendering"
+        },
+        "title": {
+          "type": "string",
+          "description": "Optional title for group or trip conversations",
+          "maxLength": 100
+        },
+        "tripId": {
+          "type": "string",
+          "description": "Optional trip ID if attached to a collaborative trip",
+          "maxLength": 128
+        },
+        "lastMessage": {
+          "type": "object",
+          "description": "Snapshot of the latest message"
+        },
+        "unreadCounts": {
+          "type": "object",
+          "description": "Map of unread message count per user UID"
+        },
+        "typing": {
+          "type": "object",
+          "description": "Map of active typing status per user UID"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when conversation started"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest message or update"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "participants",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Individual message inside a chat conversation with optional rich cards",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique message ID",
+          "maxLength": 128
+        },
+        "conversationId": {
+          "type": "string",
+          "description": "Parent conversation ID",
+          "maxLength": 128
+        },
+        "senderId": {
+          "type": "string",
+          "description": "Auth UID of the message author",
+          "maxLength": 128
+        },
+        "senderName": {
+          "type": "string",
+          "description": "Display name of sender",
+          "maxLength": 100
+        },
+        "senderUsername": {
+          "type": "string",
+          "description": "Username handle of sender",
+          "maxLength": 30
+        },
+        "senderPhotoURL": {
+          "type": "string",
+          "description": "Avatar photo URL of sender",
+          "maxLength": 1000
+        },
+        "text": {
+          "type": "string",
+          "description": "Message text content",
+          "maxLength": 2000
+        },
+        "card": {
+          "type": "object",
+          "description": "Optional rich interactive card (timetable slot, trip invite, or focus window)"
+        },
+        "readBy": {
+          "type": "array",
+          "description": "List of user UIDs who have viewed this message"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when message was sent"
+        }
+      },
+      "required": [
+        "id",
+        "conversationId",
+        "senderId",
+        "senderName",
+        "text",
+        "createdAt"
+      ]
+    },
+    "LoginEvent": {
+      "title": "LoginEvent",
+      "description": "Audit log of authenticated user sign-in events for administrator oversight",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique login event identifier",
+          "maxLength": 128
+        },
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the logged-in user",
+          "maxLength": 128
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the logged-in user",
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name at the time of login",
+          "maxLength": 100
+        },
+        "username": {
+          "type": "string",
+          "description": "Username handle at the time of login",
+          "maxLength": 30
+        },
+        "provider": {
+          "type": "string",
+          "description": "Authentication provider identifier",
+          "maxLength": 50
+        },
+        "userAgent": {
+          "type": "string",
+          "description": "Client browser/platform summary",
+          "maxLength": 300
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the login was recorded"
+        }
+      },
+      "required": [
+        "id",
+        "uid",
+        "email",
+        "timestamp"
+      ]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Global operational online/offline status controlled exclusively by the verified administrator",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Fixed singleton setting identifier ('siteStatus')",
+          "maxLength": 64
+        },
+        "isOnline": {
+          "type": "boolean",
+          "description": "Whether the platform is currently online for regular users"
+        },
+        "offlineMessage": {
+          "type": "string",
+          "description": "Optional maintenance notice shown to non-admin users when offline",
+          "maxLength": 300
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest status toggle"
+        }
+      },
+      "required": [
+        "id",
+        "isOnline",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile records indexed by auth UID"
+    },
+    "/usernames/{username}": {
+      "schema": "Username",
+      "description": "Global normalized lowercase username reservation and search directory"
+    },
+    "/friendships/{friendshipId}": {
+      "schema": "Friendship",
+      "description": "Friendship relationship records with predictable IDs"
+    },
+    "/blocks/{blockId}": {
+      "schema": "Block",
+      "description": "Block enforcement records with predictable IDs"
+    },
+    "/timetables/{userId}": {
+      "schema": "Timetable",
+      "description": "User weekly timetables indexed by owner UID"
+    },
+    "/trips/{tripId}": {
+      "schema": "Trip",
+      "description": "Collaborative trips shared among friends indexed by unique tripId"
+    },
+    "/conversations/{conversationId}": {
+      "schema": "Conversation",
+      "description": "Real-time chat channels for direct, group, and trip conversations"
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": "Message",
+      "description": "Messages with real-time delivery and rich card attachments"
+    },
+    "/loginEvents/{eventId}": {
+      "schema": "LoginEvent",
+      "description": "Authenticated login audit events readable exclusively by the app administrator"
+    },
+    "/appSettings/{settingId}": {
+      "schema": "SiteSettings",
+      "description": "Global site online/offline availability flag managed by admin"
+    }
+  }
+}

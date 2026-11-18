@@ -1,0 +1,489 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Default-deny catch-all for all documents
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Verified Bootstrapped Administrator (cannot be spoofed via unverified email or client claims)
+    function isAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        ('email' in request.auth.token) &&
+        request.auth.token.email is string &&
+        request.auth.token.email.lower() == 'yusufhaveliwala53@gmail.com';
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidUsernameId(id) {
+      return id is string && id.size() >= 3 && id.size() <= 30 && id.matches('^[a-zA-Z0-9_]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function getFriendshipId(u1, u2) {
+      return u1 < u2 ? (u1 + '_' + u2) : (u2 + '_' + u1);
+    }
+
+    function isBlocked(u1, u2) {
+      return exists(/databases/$(database)/documents/blocks/$(u1 + '_' + u2)) ||
+             exists(/databases/$(database)/documents/blocks/$(u2 + '_' + u1));
+    }
+
+    function isFriend(u1, u2) {
+      let docId = u1 < u2 ? (u1 + '_' + u2) : (u2 + '_' + u1);
+      return exists(/databases/$(database)/documents/friendships/$(docId)) &&
+        get(/databases/$(database)/documents/friendships/$(docId)).data.status == 'accepted';
+    }
+
+    function isValidSnapshot(snap) {
+      return snap is map &&
+        snap.keys().hasAll(['uid', 'username', 'displayName']) &&
+        snap.keys().hasOnly(['uid', 'username', 'displayName', 'photoURL', 'email']) &&
+        snap.uid is string && snap.uid.size() <= 128 &&
+        snap.username is string && snap.username.size() >= 3 && snap.username.size() <= 30 &&
+        snap.displayName is string && snap.displayName.size() <= 100 &&
+        (!('photoURL' in snap) || (snap.photoURL is string && snap.photoURL.size() <= 1000));
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'username', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'username', 'bio', 'themePreference', 'timetableMode', 'lastLoginAt', 'createdAt', 'updatedAt']) &&
+        data.uid is string && data.uid.size() <= 128 &&
+        data.displayName is string && data.displayName.size() > 0 && data.displayName.size() <= 100 &&
+        data.email is string && data.email.size() > 0 && data.email.size() <= 254 &&
+        data.username is string && data.username.size() >= 3 && data.username.size() <= 30 && data.username.matches('^[a-zA-Z0-9_]+$') &&
+        (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 1000)) &&
+        (!('bio' in data) || (data.bio is string && data.bio.size() <= 300)) &&
+        (!('themePreference' in data) || (data.themePreference in ['light', 'dark', 'system'])) &&
+        (!('timetableMode' in data) || (data.timetableMode in ['manual', 'picture'])) &&
+        (!('lastLoginAt' in data) || data.lastLoginAt is timestamp) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidLoginEvent(data) {
+      return data.keys().hasAll(['id', 'uid', 'email', 'timestamp']) &&
+        data.keys().hasOnly(['id', 'uid', 'email', 'displayName', 'username', 'provider', 'userAgent', 'timestamp']) &&
+        data.id is string && data.id.size() > 0 && data.id.size() <= 128 &&
+        data.uid is string && data.uid.size() > 0 && data.uid.size() <= 128 &&
+        data.email is string && data.email.size() <= 254 &&
+        (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 100)) &&
+        (!('username' in data) || (data.username is string && data.username.size() <= 30)) &&
+        (!('provider' in data) || (data.provider is string && data.provider.size() <= 50)) &&
+        (!('userAgent' in data) || (data.userAgent is string && data.userAgent.size() <= 300)) &&
+        data.timestamp is timestamp;
+    }
+
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll(['id', 'isOnline', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'isOnline', 'offlineMessage', 'updatedAt']) &&
+        data.id == 'siteStatus' &&
+        data.isOnline is bool &&
+        (!('offlineMessage' in data) || (data.offlineMessage is string && data.offlineMessage.size() <= 300)) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUsernameDoc(data) {
+      return data.keys().hasAll(['uid', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'username', 'displayName', 'photoURL', 'emailLower', 'createdAt', 'updatedAt']) &&
+        data.uid is string && data.uid.size() <= 128 &&
+        (!('username' in data) || (data.username is string && data.username.size() >= 3 && data.username.size() <= 30)) &&
+        (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 100)) &&
+        (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 1000)) &&
+        (!('emailLower' in data) || (data.emailLower is string && data.emailLower.size() <= 254)) &&
+        data.createdAt is timestamp &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidFriendship(data) {
+      return data.keys().hasAll(['id', 'participants', 'requesterId', 'addresseeId', 'status', 'requesterSnapshot', 'addresseeSnapshot', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'participants', 'requesterId', 'addresseeId', 'status', 'requesterSnapshot', 'addresseeSnapshot', 'createdAt', 'updatedAt']) &&
+        data.id is string && data.id.size() <= 300 &&
+        data.participants is list && data.participants.size() == 2 &&
+        data.participants[0] is string && data.participants[1] is string &&
+        data.requesterId is string && data.requesterId.size() <= 128 &&
+        data.addresseeId is string && data.addresseeId.size() <= 128 &&
+        data.requesterId != data.addresseeId &&
+        data.participants.hasAll([data.requesterId, data.addresseeId]) &&
+        data.status in ['pending', 'accepted', 'declined'] &&
+        isValidSnapshot(data.requesterSnapshot) &&
+        isValidSnapshot(data.addresseeSnapshot) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBlock(data) {
+      return data.keys().hasAll(['id', 'blockerId', 'blockedId', 'blockedUserSnapshot', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'blockerId', 'blockedId', 'blockedUserSnapshot', 'createdAt']) &&
+        data.id is string && data.id.size() <= 300 &&
+        data.blockerId is string && data.blockerId.size() <= 128 &&
+        data.blockedId is string && data.blockedId.size() <= 128 &&
+        data.blockerId != data.blockedId &&
+        isValidSnapshot(data.blockedUserSnapshot) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidTimetable(data) {
+      return data.keys().hasAll(['id', 'userId', 'visibility', 'entries', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'userId', 'visibility', 'entries', 'title', 'createdAt', 'updatedAt']) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.userId is string && data.userId.size() <= 128 &&
+        data.visibility in ['private', 'friends'] &&
+        data.entries is list && data.entries.size() <= 1000 &&
+        (!('title' in data) || (data.title is string && data.title.size() <= 100)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTrip(data) {
+      return data.keys().hasAll(['id', 'creatorId', 'creatorSnapshot', 'title', 'destination', 'startDate', 'endDate', 'status', 'participantIds', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'creatorId', 'creatorSnapshot', 'title', 'destination', 'startDate', 'endDate', 'status', 'participantIds', 'invitedFriendIds', 'participants', 'itinerary', 'packingList', 'notes', 'budget', 'connectedHolidays', 'coverPhoto', 'createdAt', 'updatedAt']) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.creatorId is string && data.creatorId.size() <= 128 &&
+        isValidSnapshot(data.creatorSnapshot) &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 100 &&
+        data.destination is string && data.destination.size() > 0 && data.destination.size() <= 100 &&
+        data.startDate is string && data.startDate.size() == 10 &&
+        data.endDate is string && data.endDate.size() == 10 &&
+        data.status in ['planning', 'confirmed', 'completed', 'cancelled'] &&
+        data.participantIds is list && data.participantIds.size() <= 50 &&
+        (!('invitedFriendIds' in data) || (data.invitedFriendIds is list && data.invitedFriendIds.size() <= 50)) &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 1000)) &&
+        (!('itinerary' in data) || (data.itinerary is list && data.itinerary.size() <= 100)) &&
+        (!('packingList' in data) || (data.packingList is list && data.packingList.size() <= 100)) &&
+        (!('connectedHolidays' in data) || (data.connectedHolidays is list && data.connectedHolidays.size() <= 20)) &&
+        (!('coverPhoto' in data) || (data.coverPhoto is string && data.coverPhoto.size() <= 1000)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidConversation(data) {
+      return data.keys().hasAll(['id', 'type', 'participants', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'type', 'participants', 'participantSnapshots', 'title', 'tripId', 'lastMessage', 'unreadCounts', 'typing', 'createdAt', 'updatedAt']) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.type in ['direct', 'group', 'trip'] &&
+        data.participants is list && data.participants.size() >= 2 && data.participants.size() <= 50 &&
+        (!('title' in data) || (data.title is string && data.title.size() <= 100)) &&
+        (!('tripId' in data) || (data.tripId is string && data.tripId.size() <= 128)) &&
+        (!('lastMessage' in data) || data.lastMessage is map) &&
+        (!('unreadCounts' in data) || data.unreadCounts is map) &&
+        (!('typing' in data) || data.typing is map) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMessage(data) {
+      return data.keys().hasAll(['id', 'conversationId', 'senderId', 'senderName', 'text', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'conversationId', 'senderId', 'senderName', 'senderUsername', 'senderPhotoURL', 'text', 'card', 'readBy', 'createdAt']) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.conversationId is string && data.conversationId.size() <= 128 &&
+        data.senderId is string && data.senderId.size() <= 128 &&
+        data.senderName is string && data.senderName.size() <= 100 &&
+        (!('senderUsername' in data) || (data.senderUsername is string && data.senderUsername.size() <= 30)) &&
+        (!('senderPhotoURL' in data) || (data.senderPhotoURL is string && data.senderPhotoURL.size() <= 1000)) &&
+        data.text is string && data.text.size() > 0 && data.text.size() <= 2000 &&
+        (!('card' in data) || data.card is map) &&
+        (!('readBy' in data) || (data.readBy is list && data.readBy.size() <= 50)) &&
+        data.createdAt is timestamp;
+    }
+
+    // 2. User Profiles
+    match /users/{userId} {
+      // Admin can read/list all users; owner can read own profile; accepted friends can read basic profile
+      allow get: if isAdmin() || isOwner(userId) || isFriend(request.auth.uid, userId);
+      allow list: if isAdmin();
+
+      // Profile creation: must be the user themselves, adhering to schema and timestamps
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUser(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (!('lastLoginAt' in incoming()) || incoming().lastLoginAt == request.time);
+
+      // Profile updates: only owner can update mutable fields; uid, email, and createdAt are immutable
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUser(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().email == existing().email &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (!('lastLoginAt' in incoming().diff(existing()).affectedKeys()) || incoming().lastLoginAt == request.time) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'username', 'bio', 'themePreference', 'timetableMode', 'lastLoginAt', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    // 2b. Login Audit Logs (Admin Read-Only Oversight)
+    match /loginEvents/{eventId} {
+      allow get, list: if isAdmin();
+
+      allow create: if isSignedIn() &&
+        isValidId(eventId) &&
+        isValidLoginEvent(incoming()) &&
+        incoming().id == eventId &&
+        incoming().uid == request.auth.uid &&
+        incoming().timestamp == request.time;
+
+      allow update, delete: if false;
+    }
+
+    // 3. Username Uniqueness & Search Directory
+    match /usernames/{username} {
+      // Authenticated users can query and lookup usernames
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+
+      // Claim a username: document ID must match normalized username
+      allow create: if isSignedIn() &&
+        isValidUsernameId(username) &&
+        isValidUsernameDoc(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().createdAt == request.time;
+
+      // Update username search preview info
+      allow update: if isSignedIn() &&
+        existing().uid == request.auth.uid &&
+        isValidUsernameDoc(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'emailLower', 'username', 'updatedAt']);
+
+      // Only the owning user can release their username
+      allow delete: if isSignedIn() &&
+        existing().uid == request.auth.uid;
+    }
+
+    // 4. Friendships
+    match /friendships/{friendshipId} {
+      // Only participants can read their friendship record
+      allow get, list: if isSignedIn() && (request.auth.uid in resource.data.participants);
+
+      // Create: sender must be authenticated, predictable ID, pending status, neither party blocked
+      allow create: if isSignedIn() &&
+        isValidFriendship(incoming()) &&
+        incoming().id == friendshipId &&
+        incoming().id == getFriendshipId(incoming().requesterId, incoming().addresseeId) &&
+        incoming().requesterId == request.auth.uid &&
+        incoming().status == 'pending' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        !isBlocked(incoming().requesterId, incoming().addresseeId);
+
+      // Update: only the recipient (addressee) can accept or decline a pending request
+      allow update: if isSignedIn() &&
+        isValidFriendship(incoming()) &&
+        (request.auth.uid in existing().participants) &&
+        incoming().id == existing().id &&
+        incoming().participants == existing().participants &&
+        incoming().requesterId == existing().requesterId &&
+        incoming().addresseeId == existing().addresseeId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        !isBlocked(existing().participants[0], existing().participants[1]) &&
+        (
+          existing().status == 'pending' &&
+          request.auth.uid == existing().addresseeId &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+          incoming().status in ['accepted', 'declined']
+        );
+
+      // Delete: any participant can cancel a request or unfriend
+      allow delete: if isSignedIn() &&
+        (request.auth.uid in existing().participants);
+    }
+
+    // 5. Blocks
+    match /blocks/{blockId} {
+      // Blocker can read their own blocks
+      allow get, list: if isSignedIn() && resource.data.blockerId == request.auth.uid;
+
+      // Create: blocker must be auth user, predictable blockId
+      allow create: if isSignedIn() &&
+        isValidBlock(incoming()) &&
+        incoming().blockerId == request.auth.uid &&
+        incoming().id == blockId &&
+        blockId == (incoming().blockerId + '_' + incoming().blockedId) &&
+        incoming().createdAt == request.time;
+
+      allow update: if false;
+
+      // Delete: blocker can unblock
+      allow delete: if isSignedIn() &&
+        existing().blockerId == request.auth.uid;
+    }
+
+    // 6. Weekly Timetables
+    match /timetables/{userId} {
+      // Owner can always read their timetable.
+      // Friends can read IF timetable visibility is 'friends' AND they have an accepted friendship.
+      allow get: if isSignedIn() && (
+        isOwner(userId) ||
+        (
+          resource.data.visibility == 'friends' &&
+          isFriend(request.auth.uid, userId)
+        )
+      );
+
+      allow list: if false;
+
+      // Owner can create their timetable
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidTimetable(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().id == userId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      // Owner can update their timetable
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidTimetable(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['visibility', 'entries', 'title', 'updatedAt']);
+
+      // Owner can delete their timetable
+      allow delete: if isOwner(userId);
+    }
+
+    // 7. Collaborative Trips (Stage 4)
+    match /trips/{tripId} {
+      // Participant or invited friend can get their trip
+      allow get: if isSignedIn() && (
+        (request.auth.uid in resource.data.participantIds) ||
+        (('invitedFriendIds' in resource.data) && (request.auth.uid in resource.data.invitedFriendIds))
+      );
+
+      // Secure list queries
+      allow list: if isSignedIn() && (
+        (request.auth.uid in resource.data.participantIds) ||
+        (('invitedFriendIds' in resource.data) && (request.auth.uid in resource.data.invitedFriendIds))
+      );
+
+      // Creator creates the trip
+      allow create: if isSignedIn() &&
+        isValidId(tripId) &&
+        isValidTrip(incoming()) &&
+        incoming().id == tripId &&
+        incoming().creatorId == request.auth.uid &&
+        (request.auth.uid in incoming().participantIds) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      // Update: Creator can update details; participants can update itinerary/packingList/notes; invitees can accept/decline
+      allow update: if isSignedIn() &&
+        isValidId(tripId) &&
+        isValidTrip(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().creatorId == existing().creatorId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (existing().creatorId == request.auth.uid) ||
+          (request.auth.uid in existing().participantIds &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['itinerary', 'packingList', 'notes', 'participantIds', 'participants', 'updatedAt'])) ||
+          (('invitedFriendIds' in existing()) && (request.auth.uid in existing().invitedFriendIds) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['participantIds', 'invitedFriendIds', 'participants', 'updatedAt']))
+        );
+
+      // Only creator can delete
+      allow delete: if isSignedIn() &&
+        existing().creatorId == request.auth.uid;
+    }
+
+    // 8. Conversations & Real-Time Messaging (Stage 5)
+    match /conversations/{conversationId} {
+      allow get: if isAdmin() || (isSignedIn() && (request.auth.uid in resource.data.participants));
+      allow list: if isAdmin() || (isSignedIn() && (request.auth.uid in resource.data.participants));
+
+      allow create: if isSignedIn() &&
+        isValidId(conversationId) &&
+        isValidConversation(incoming()) &&
+        incoming().id == conversationId &&
+        (request.auth.uid in incoming().participants) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn() &&
+        isValidId(conversationId) &&
+        isValidConversation(incoming()) &&
+        incoming().id == existing().id &&
+        (request.auth.uid in existing().participants) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['lastMessage', 'unreadCounts', 'typing', 'title', 'participantSnapshots', 'participants', 'updatedAt']);
+
+      allow delete: if isSignedIn() &&
+        (request.auth.uid in resource.data.participants);
+
+      match /messages/{messageId} {
+        allow get, list: if isAdmin() || (isSignedIn() &&
+          (request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participants));
+
+        allow create: if isSignedIn() &&
+          isValidId(messageId) &&
+          isValidMessage(incoming()) &&
+          incoming().id == messageId &&
+          incoming().conversationId == conversationId &&
+          incoming().senderId == request.auth.uid &&
+          (request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participants) &&
+          incoming().createdAt == request.time;
+
+        allow update: if isSignedIn() &&
+          (request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participants) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['readBy']);
+
+        allow delete: if isSignedIn() &&
+          existing().senderId == request.auth.uid;
+      }
+    }
+
+    // 9. Global Site Status (Admin Online / Offline Switch)
+    match /appSettings/{settingId} {
+      allow get: if settingId == 'siteStatus';
+      allow list: if isAdmin();
+
+      allow create: if isAdmin() &&
+        settingId == 'siteStatus' &&
+        isValidSiteSettings(incoming()) &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        settingId == 'siteStatus' &&
+        isValidSiteSettings(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['isOnline', 'offlineMessage', 'updatedAt']);
+
+      allow delete: if false;
+    }
+  }
+}

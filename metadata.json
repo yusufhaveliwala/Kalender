@@ -1,0 +1,6 @@
+{
+  "name": "Kalandar - Intelligent Multi-Calendar & Life Planning",
+  "description": "Unified life planning platform seamlessly connecting Gregorian, Indian festival & Saka, and Islamic Hijri calendars with intelligent focus work scheduling, long-weekend travel planning, smart cultural reminders, and task management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

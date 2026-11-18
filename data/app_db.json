@@ -1,0 +1,540 @@
+{
+  "users": [
+    {
+      "id": "usr_demo_primary",
+      "name": "Yusuf Haveliwala",
+      "email": "demo@kalandar.app",
+      "passwordHash": "$2b$10$4Nl4WcikEQwJTHr5r90iwORtz6fLStyGHeW5E2xmqVQi3IVvvwvQG",
+      "preferences": {
+        "hijriMethod": "umm_al_qura",
+        "hijriMoonOffset": 0,
+        "workingHoursStart": "09:00",
+        "workingHoursEnd": "18:00",
+        "workDays": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "enabledCalendars": {
+          "gregorian": true,
+          "indian_festival": true,
+          "indian_holiday": true,
+          "islamic_hijri": true,
+          "international": true,
+          "personal": true,
+          "work": true,
+          "travel": true
+        },
+        "reminderIntervals": [
+          1,
+          3,
+          7,
+          14,
+          30
+        ],
+        "culturalInterests": {
+          "indianFestivals": true,
+          "indianHolidays": true,
+          "islamicHijri": true,
+          "internationalObservances": true
+        },
+        "notificationPreferences": {
+          "inApp": true,
+          "browser": true,
+          "quietHoursStart": "22:00",
+          "quietHoursEnd": "07:00"
+        },
+        "theme": "light"
+      },
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "S6KDtMaZHTgIBOzlL6r2wXoxQB52",
+      "name": "yusufhaveliwala53",
+      "email": "yusufhaveliwala53@gmail.com",
+      "passwordHash": "",
+      "preferences": {
+        "hijriMethod": "umm_al_qura",
+        "hijriMoonOffset": 0,
+        "workingHoursStart": "09:00",
+        "workingHoursEnd": "18:00",
+        "workDays": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "enabledCalendars": {
+          "gregorian": true,
+          "indian_festival": true,
+          "indian_holiday": true,
+          "islamic_hijri": true,
+          "international": true,
+          "personal": true,
+          "work": true,
+          "travel": true
+        },
+        "reminderIntervals": [
+          1,
+          3,
+          7,
+          14,
+          30
+        ],
+        "culturalInterests": {
+          "indianFestivals": true,
+          "indianHolidays": true,
+          "islamicHijri": true,
+          "internationalObservances": true
+        },
+        "notificationPreferences": {
+          "inApp": true,
+          "browser": true,
+          "quietHoursStart": "22:00",
+          "quietHoursEnd": "07:00"
+        },
+        "theme": "light"
+      },
+      "createdAt": "2026-10-28T14:56:18.334Z"
+    }
+  ],
+  "events": [
+    {
+      "id": "evt_demo_1",
+      "userId": "usr_demo_primary",
+      "title": "Quarterly Strategic Planning Review",
+      "description": "Review product milestones, sprint priorities, and calendar bandwidth",
+      "date": "2026-09-18",
+      "startTime": "10:00",
+      "endTime": "11:30",
+      "allDay": false,
+      "calendarType": "work",
+      "importance": "high",
+      "source": "User Created",
+      "color": "#4F46E5",
+      "reminderDaysBefore": [
+        1
+      ]
+    },
+    {
+      "id": "evt_demo_2",
+      "userId": "usr_demo_primary",
+      "title": "Team Standup & Sync",
+      "description": "Engineering cross-functional alignment",
+      "date": "2026-09-18",
+      "startTime": "14:00",
+      "endTime": "14:45",
+      "allDay": false,
+      "calendarType": "work",
+      "importance": "medium",
+      "source": "User Created",
+      "color": "#4F46E5",
+      "reminderDaysBefore": [
+        1
+      ]
+    },
+    {
+      "id": "evt_demo_3",
+      "userId": "usr_demo_primary",
+      "title": "Family Gathering for Mawlid / Autumn",
+      "description": "Dinner and reflection with family and elders",
+      "date": "2026-09-20",
+      "startTime": "18:30",
+      "endTime": "21:00",
+      "allDay": false,
+      "calendarType": "personal",
+      "importance": "high",
+      "source": "User Created",
+      "color": "#EC4899",
+      "reminderDaysBefore": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "evt_demo_4",
+      "userId": "usr_demo_primary",
+      "title": "Client System Architecture Delivery",
+      "description": "Final presentation and hand-off milestone",
+      "date": "2026-09-24",
+      "startTime": "11:00",
+      "endTime": "12:30",
+      "allDay": false,
+      "calendarType": "work",
+      "importance": "high",
+      "source": "User Created",
+      "color": "#4F46E5",
+      "reminderDaysBefore": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "evt_demo_5",
+      "userId": "usr_demo_primary",
+      "title": "Gandhi Jayanti Long Weekend Road Trip",
+      "description": "Scenic holiday trip to Western Ghats",
+      "date": "2026-10-02",
+      "startTime": "08:00",
+      "endTime": "20:00",
+      "allDay": true,
+      "calendarType": "travel",
+      "importance": "high",
+      "source": "Travel Planner",
+      "color": "#0D9488",
+      "reminderDaysBefore": [
+        1,
+        3,
+        7
+      ]
+    },
+    {
+      "id": "evt_focus_block_foc_20260918_1",
+      "userId": "usr_demo_primary",
+      "title": "Scheduled Focus Block",
+      "description": "You have an uninterrupted 1h window from 9:00 AM to 10:00 AM. This slot provides ample quiet time to advance your high-priority deliverable \"Prepare Diwali Preparation Shopping & Gift List\" and \"Review Travel Bookings for Gandhi Jayanti Holiday\".",
+      "date": "2026-09-18",
+      "startTime": "09:00",
+      "endTime": "10:00",
+      "allDay": false,
+      "calendarType": "work",
+      "importance": "high",
+      "source": "Focus Planner Accepted",
+      "color": "#4F46E5"
+    },
+    {
+      "id": "evt_focus_block_foc_20260918_2",
+      "userId": "usr_demo_primary",
+      "title": "Scheduled Focus Block",
+      "description": "You have an uninterrupted 2h 30m window from 11:30 AM to 2:00 PM. This slot provides ample quiet time to advance your high-priority deliverable \"Deliver Multi-Calendar Core Engine Spec\" and \"Draft Annual Financial & Tax Strategy\".",
+      "date": "2026-09-18",
+      "startTime": "11:30",
+      "endTime": "14:00",
+      "allDay": false,
+      "calendarType": "work",
+      "importance": "high",
+      "source": "Focus Planner Accepted",
+      "color": "#4F46E5"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "tsk_demo_1",
+      "userId": "usr_demo_primary",
+      "title": "Deliver Multi-Calendar Core Engine Spec",
+      "description": "Complete high-precision lunisolar integration algorithms and test cases",
+      "deadline": "2026-09-19",
+      "deadlineTime": "17:00",
+      "priority": "urgent",
+      "status": "in_progress",
+      "category": "work",
+      "estimatedMinutes": 120,
+      "subtasks": [
+        {
+          "id": "sub_1",
+          "title": "Implement Umm al-Qura Hijri converter",
+          "completed": true
+        },
+        {
+          "id": "sub_2",
+          "title": "Build Indian Panchang holiday generator",
+          "completed": true
+        },
+        {
+          "id": "sub_3",
+          "title": "Verify focus window slot algorithm",
+          "completed": false
+        }
+      ],
+      "createdAt": "2026-09-15T09:00:00.000Z",
+      "updatedAt": "2026-09-17T10:00:00.000Z"
+    },
+    {
+      "id": "tsk_demo_2",
+      "userId": "usr_demo_primary",
+      "title": "Prepare Diwali Preparation Shopping & Gift List",
+      "description": "Early order for brass diyas, organic sweets, and gifting boxes before festival price surge",
+      "deadline": "2026-10-15",
+      "priority": "high",
+      "status": "not_started",
+      "category": "festival_prep",
+      "estimatedMinutes": 60,
+      "subtasks": [
+        {
+          "id": "sub_4",
+          "title": "Compile recipient directory",
+          "completed": false
+        },
+        {
+          "id": "sub_5",
+          "title": "Order artisan sweets box",
+          "completed": false
+        }
+      ],
+      "createdAt": "2026-09-16T14:00:00.000Z",
+      "updatedAt": "2026-09-16T14:00:00.000Z"
+    },
+    {
+      "id": "tsk_demo_3",
+      "userId": "usr_demo_primary",
+      "title": "Review Travel Bookings for Gandhi Jayanti Holiday",
+      "description": "Verify eco-resort confirmation and vehicle service schedule",
+      "deadline": "2026-09-25",
+      "priority": "medium",
+      "status": "not_started",
+      "category": "travel_prep",
+      "estimatedMinutes": 45,
+      "subtasks": [
+        {
+          "id": "sub_6",
+          "title": "Check accommodation voucher",
+          "completed": false
+        },
+        {
+          "id": "sub_7",
+          "title": "Check highway toll fastag balance",
+          "completed": false
+        }
+      ],
+      "createdAt": "2026-09-16T15:00:00.000Z",
+      "updatedAt": "2026-09-16T15:00:00.000Z"
+    },
+    {
+      "id": "tsk_demo_4",
+      "userId": "usr_demo_primary",
+      "title": "Draft Annual Financial & Tax Strategy",
+      "description": "Organize tax-saving investment allocations before festival spending season",
+      "deadline": "2026-09-30",
+      "priority": "high",
+      "status": "not_started",
+      "category": "personal",
+      "estimatedMinutes": 90,
+      "subtasks": [],
+      "createdAt": "2026-09-14T11:00:00.000Z",
+      "updatedAt": "2026-09-14T11:00:00.000Z"
+    }
+  ],
+  "travelPlans": [
+    {
+      "id": "trv_demo_1",
+      "userId": "usr_demo_primary",
+      "title": "Mahatma Gandhi Jayanti Long Weekend Getaway",
+      "destination": "Western Ghats & Coorg, India",
+      "startDate": "2026-10-02",
+      "endDate": "2026-10-04",
+      "rationale": "Friday Oct 2 is Mahatma Gandhi Jayanti national holiday, creating a natural 3-day weekend with zero work leaves needed.",
+      "connectedHolidays": [
+        "Mahatma Gandhi Jayanti (2026-10-02)"
+      ],
+      "freeDaysCount": 3,
+      "status": "confirmed",
+      "notes": "Coffee plantation eco-stay booked.",
+      "conflictingTaskIds": [],
+      "travelConsiderations": [
+        "Post-monsoon lush weather, pleasant temperatures between 18°C–24°C."
+      ],
+      "createdAt": "2026-09-10T12:00:00.000Z"
+    }
+  ],
+  "focusRecommendations": [
+    {
+      "id": "foc_20260918_1",
+      "userId": "usr_demo_primary",
+      "date": "2026-09-18",
+      "startTime": "09:00",
+      "endTime": "10:00",
+      "durationMinutes": 60,
+      "rationale": "You have an uninterrupted 1h window from 9:00 AM to 10:00 AM. This slot provides ample quiet time to advance your high-priority deliverable \"Prepare Diwali Preparation Shopping & Gift List\" and \"Review Travel Bookings for Gandhi Jayanti Holiday\".",
+      "priorityScore": 80,
+      "matchedTaskIds": [
+        "tsk_demo_2",
+        "tsk_demo_3"
+      ],
+      "status": "accepted",
+      "calendarEventId": "evt_focus_block_foc_20260918_1"
+    },
+    {
+      "id": "foc_20260918_2",
+      "userId": "usr_demo_primary",
+      "date": "2026-09-18",
+      "startTime": "11:30",
+      "endTime": "14:00",
+      "durationMinutes": 150,
+      "rationale": "You have an uninterrupted 2h 30m window from 11:30 AM to 2:00 PM. This slot provides ample quiet time to advance your high-priority deliverable \"Deliver Multi-Calendar Core Engine Spec\" and \"Draft Annual Financial & Tax Strategy\".",
+      "priorityScore": 95,
+      "matchedTaskIds": [
+        "tsk_demo_1",
+        "tsk_demo_4"
+      ],
+      "status": "accepted",
+      "calendarEventId": "evt_focus_block_foc_20260918_2"
+    },
+    {
+      "id": "foc_20260918_3",
+      "userId": "usr_demo_primary",
+      "date": "2026-09-18",
+      "startTime": "14:45",
+      "endTime": "18:00",
+      "durationMinutes": 195,
+      "rationale": "You have an uninterrupted 3h 15m window from 2:45 PM to 6:00 PM. This slot provides ample quiet time to advance your high-priority deliverable \"Deliver Multi-Calendar Core Engine Spec\" and \"Draft Annual Financial & Tax Strategy\".",
+      "priorityScore": 95,
+      "matchedTaskIds": [
+        "tsk_demo_1",
+        "tsk_demo_4"
+      ],
+      "status": "suggested"
+    },
+    {
+      "id": "foc_20261028_1",
+      "userId": "usr_demo_primary",
+      "date": "2026-10-28",
+      "startTime": "09:00",
+      "endTime": "18:00",
+      "durationMinutes": 540,
+      "rationale": "You have an uninterrupted 9h window from 9:00 AM to 6:00 PM. This slot provides ample quiet time to advance your high-priority deliverable \"Deliver Multi-Calendar Core Engine Spec\" and \"Draft Annual Financial & Tax Strategy\".",
+      "priorityScore": 95,
+      "matchedTaskIds": [
+        "tsk_demo_1",
+        "tsk_demo_4"
+      ],
+      "status": "suggested"
+    },
+    {
+      "id": "foc_20261030_1",
+      "userId": "usr_demo_primary",
+      "date": "2026-10-30",
+      "startTime": "09:00",
+      "endTime": "18:00",
+      "durationMinutes": 540,
+      "rationale": "You have an uninterrupted 9h window from 9:00 AM to 6:00 PM. This slot provides ample quiet time to advance your high-priority deliverable \"Deliver Multi-Calendar Core Engine Spec\" and \"Draft Annual Financial & Tax Strategy\".",
+      "priorityScore": 95,
+      "matchedTaskIds": [
+        "tsk_demo_1",
+        "tsk_demo_4"
+      ],
+      "status": "suggested"
+    }
+  ],
+  "reminders": [
+    {
+      "id": "rem_demo_1",
+      "userId": "usr_demo_primary",
+      "targetEventId": "ind_fest_2026_14",
+      "targetEventType": "indian_holiday",
+      "title": "Mahatma Gandhi Jayanti is approaching in 14 days",
+      "eventDate": "2026-10-02",
+      "triggerDate": "2026-09-18",
+      "daysBefore": 14,
+      "message": "Mahatma Gandhi Jayanti is 14 days away (Friday, Oct 2). You have a scheduled 3-day travel plan. Review work commitments ahead of time.",
+      "status": "pending",
+      "channel": "in_app",
+      "createdAt": "2026-09-15T00:00:00.000Z"
+    },
+    {
+      "id": "rem_demo_2",
+      "userId": "usr_demo_primary",
+      "targetEventId": "ind_fest_2026_16",
+      "targetEventType": "indian_holiday",
+      "title": "Dussehra (Vijayadashami) is 30 days away",
+      "eventDate": "2026-10-20",
+      "triggerDate": "2026-09-20",
+      "daysBefore": 30,
+      "message": "Dussehra arrives in 30 days followed shortly by Diwali on Nov 8. Plan major project milestones before the festive peak.",
+      "status": "pending",
+      "channel": "in_app",
+      "createdAt": "2026-09-15T00:00:00.000Z"
+    },
+    {
+      "id": "rem_intl_event_2026_11_3d",
+      "userId": "usr_demo_primary",
+      "targetEventId": "intl_event_2026_11",
+      "targetEventType": "international",
+      "title": "International Day of Peace in 3 Days",
+      "eventDate": "2026-09-21",
+      "triggerDate": "2026-09-18",
+      "daysBefore": 3,
+      "message": "International Day of Peace is approaching in 3 days (2026-09-21). You have 1 task deadline(s) scheduled near that time (e.g., \"Deliver Multi-Calendar Core Engine Spec\"). Consider advancing your deliverables to avoid holiday bottlenecks.",
+      "status": "pending",
+      "channel": "in_app",
+      "createdAt": "2026-09-18T13:24:42.282Z"
+    }
+  ],
+  "planningSuggestions": [
+    {
+      "id": "pln_sug_1",
+      "userId": "usr_demo_primary",
+      "type": "deadline_clustering",
+      "title": "Cluster of deliverables before Gandhi Jayanti long weekend",
+      "description": "You have 2 high-priority tasks due between Sept 24–30 right before your scheduled 3-day trip. Completing them by Sept 25 will give you complete peace of mind during travel.",
+      "suggestedAction": "Schedule 2 uninterrupted focus blocks next Tuesday and Thursday morning",
+      "actionType": "schedule_focus",
+      "actionPayload": {
+        "suggestedDate": "2026-09-22",
+        "durationMinutes": 120
+      },
+      "targetDate": "2026-09-25",
+      "status": "active",
+      "createdAt": "2026-09-17T08:00:00.000Z"
+    },
+    {
+      "id": "pln_sug_2",
+      "userId": "usr_demo_primary",
+      "type": "festival_preparation",
+      "title": "Diwali (Nov 8, 2026) Preparation Runway",
+      "description": "Diwali is an auspicious high-activity period with significant cultural events. Major projects should ideally achieve code freeze or client delivery prior to Nov 5.",
+      "suggestedAction": "Create a milestone checklist for Q4 deliverables",
+      "actionType": "create_task",
+      "actionPayload": {
+        "taskTitle": "Q4 Pre-Diwali Milestone Delivery",
+        "category": "work",
+        "priority": "high",
+        "deadline": "2026-11-04"
+      },
+      "targetDate": "2026-11-08",
+      "status": "active",
+      "createdAt": "2026-09-17T08:00:00.000Z"
+    }
+  ],
+  "notifications": [
+    {
+      "id": "notif_rem_intl_event_2026_11_3d_1789737882282",
+      "userId": "usr_demo_primary",
+      "title": "Festival Reminder: International Day of Peace",
+      "message": "International Day of Peace is approaching in 3 days (2026-09-21). You have 1 task deadline(s) scheduled near that time (e.g., \"Deliver Multi-Calendar Core Engine Spec\"). Consider advancing your deliverables to avoid holiday bottlenecks.",
+      "type": "festival",
+      "createdAt": "2026-09-18T13:24:42.282Z",
+      "read": false,
+      "actionUrl": "/calendar?date=2026-09-21"
+    },
+    {
+      "id": "notif_1",
+      "userId": "usr_demo_primary",
+      "title": "Optimal Focus Window Detected Tomorrow",
+      "message": "You have a 2.5-hour uninterrupted block from 09:00 AM to 11:30 AM before your strategic review. Click to claim this slot.",
+      "type": "focus",
+      "createdAt": "2026-09-17T12:00:00.000Z",
+      "read": false
+    },
+    {
+      "id": "notif_2",
+      "userId": "usr_demo_primary",
+      "title": "Gandhi Jayanti Long Weekend Detected",
+      "message": "October 2 (Friday) is a national holiday. Your 3-day travel getaway is ready to be locked in.",
+      "type": "travel",
+      "createdAt": "2026-09-17T09:00:00.000Z",
+      "read": false
+    },
+    {
+      "id": "notif_3",
+      "userId": "usr_demo_primary",
+      "title": "Hijri Calendar Synchronized",
+      "message": "Hijri dates calculated using Umm al-Qura methodology (currently Rabi' al-Awwal 1448 AH).",
+      "type": "system",
+      "createdAt": "2026-09-17T08:00:00.000Z",
+      "read": true
+    }
+  ]
+}
